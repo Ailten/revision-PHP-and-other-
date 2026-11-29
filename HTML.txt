@@ -44,6 +44,8 @@ lang="en"  // language of the balise (en, fr, ...).
 <menu></menu>  // block to define the navigation menu (of the web page).
 <nav></nav>  // define a block for many link <a>, like a menu (can't explain the diference).
 <a href="url"></a>  // define a text clickable (to redirect to another page).
+<a href="url" target="_blank"></a>  // same, but open link in new tab.
+<a href="url" target="my-iframe-name"></a>  // same, but open link in an iframe (target it with the value of attribute "name").
 <ul></ul>  // block to define a list of elements (dot).
 <ol></ol>  // same but numeroted (number).
 <li></li>  // define a line on a list (<ul> or <ol>).
@@ -210,5 +212,9 @@ ontoggle=""  // on balise details, call when fold or unfold a details block.
 ontouchcancel, ontouchend, ontouchmove, touchstart  // event when touch (durring doing other stuff ?), can't explain this one (maybe in touch screen).
 onunload=""  // call when a body is unload (exit or actualise page, can be not work depend on the browser/devise).
 readystatechange  // call when the state of document change (loading, interactive, complete).
+
+
+
+
 
 

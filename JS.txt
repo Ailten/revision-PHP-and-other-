@@ -161,6 +161,7 @@ myAr = myAr1.concat(myAr2)  // merge two array in one (return the new), can take
 Array.isArray(myAr)  // return true if is an array type.
 new Set()  // array who can only have be add element and not twice the same (not usefulle).
 new Map()  // array with key value pair (like dictionary).
+myAr.flat()  // cast a [[1,2],[3,4]] into [1,2,3,4] (flatten a list 2D into a list 1D).
 
 Math.round, .floor, .ceil, .trunc  // round number decimal.
 Math.sign  // return if the value send is under or uper zero (return -1, 0, 1).

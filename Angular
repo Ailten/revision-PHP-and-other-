@@ -258,6 +258,9 @@ product = resource({  // resource load a data (async) when signal in parameter c
 });
 
 
+untracked(()=>{})  // make a block (in an effect or other), that do not track (for not actualise signal) (?).
+
+
 // ------> form.
 
 single input map.
