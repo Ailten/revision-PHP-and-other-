@@ -93,8 +93,11 @@ export const FAN_ROUTES: Routes = [
 
 private router = inject(Router);
 redirect() {
-  this.router.navigate(['/fans', 42]);  // navigate to another page (route) in code TS.
+  this.router.navigate(['/fans', 42]);  // navigate to another page (route) in code TS (like if user click on a link).
+  this.router.parseUrl('/fans');  // cast a string to an obj UrlTree.
+  this.router.createUrlTree(['/fans'], {queryParams: {page: 2}});  // create an UrlTree based on segments (and parameters, optional).
 }
+
 
 <a [routerLink]="['/fans', fan.id]">Détail</a>  // navigate (route + parameter) in html.
 
@@ -102,6 +105,36 @@ withComponentInputBinding()  // to allow to send an interface/model to a params 
 
 // Resolver,
 // it load data before the route (to allow loading page progressive) (?) p99.
+
+// index.
+{
+  path: 'product',
+  children: [
+    // route with parameter.  'http://localhost:4200/product/1'
+    { path: ':id', component: MyComponentPageProductDetails }
+  ]
+}
+this.router.navigate(['/product', 1]);    // redirect to a route with parameter id.
+<a [routerLink]="['/product', myProduct.id]">test</a>    // link to a route with parameter id.
+provideRouter(routes, withComponentInputBinding())  // in app.config.ts, to get parameter route directly in input signal.
+
+
+Resolver
+// an object (can be create by developer), who load a value before loading the page (the page apear with value already load).
+// example: load a route by id, and use a resolver to get object from DB with parameter id.
+{ path: ':id', component: MyComponenet, resolve: { myInputObj: MyResolver } }  // map a resolver on a route.
+ng g resolver [myResolver]
+
+myObj!: ObjectModel;  // model get from resolver.
+
+// need to use element send from resolver.
+private route = inject(ActivatedRoute);
+ngOnInit(): void {
+  this.myObj = this.route.snapshot.data['myObj'];
+}
+
+// ex: https://github.com/Ailten/AngularDemo3/blob/main/src/components/resolvers/get-pokemon-by-id-resolver.ts
+//     https://github.com/Ailten/AngularDemo3/blob/main/src/components/pages/pokemon-index-details-v2/pokemon-index-details-v2.ts
 
 
 // ------> binding (in html).
@@ -258,16 +291,30 @@ product = resource({  // resource load a data (async) when signal in parameter c
 });
 
 
-untracked(()=>{})  // make a block (in an effect or other), that do not track (for not actualise signal) (?).
-
+untracked(() => {})  // make a block (in an effect or other), that do not track (for not actualise signal) (?).
+let a = untracked(() => { this.mySignal(); });  // get value witout track (do not re-execute effect).
+let a : untracked(this.mySignal);  // same, shorter to whrite.
+// syntax with a lambda, allow a full block of code full untrack.
+// (angular detect signal use in lambda to, if it's not in a block untrack).
+// But angular do not track signal use AFTER a function await.
 
 // ------> form.
 
-single input map.
+// single input map (depreciate).
 <input
     (value)="mySignal()"  // map result to print in input (based on signal).
     [input]="mySignal.set($any($event.target).valueAsNumber)"/>  // map from input html to edit signal.
 mySignal = signal(0)
+
+// example : https://github.com/Ailten/Angular_exo/blob/main/src/app/features/exo/exo-2/exo-2.html
+
+
+// NgModel (1).
+// single input map (good way).
+<input [(ngModel)]="mySignal"/>  // map a signal to an input (need FormsModule in imporsts ts).
+
+// example : https://github.com/Ailten/Angular_exo/blob/main/src/app/features/exo/exo-2/exo-2.html
+
 
 <button (click)="myFunc($event)">  // map validation button (execute a functon in TS).
 
@@ -278,6 +325,9 @@ myFuncSubmit($event: SubmitEvent){
     // do something.
 }
 
+
+// FormBuilder / FormGroup (2).
+// form based on an object (need to define all parameters).
 private readonly _formBuilder = inject(FormBuilder);  // inject form builder. (need import ReactiveFormsModule).
 myFormGrp: FormGroup = this._formBuilder.group({  // make an object to map every input form.
   name: ['', { validators: [Validators.required] }],
@@ -290,9 +340,12 @@ myFormGrp: FormGroup = this._formBuilder.group({  // make an object to map every
     <span style="color:red;">name is required !</span>
 }
 
+// example : https://github.com/Ailten/AngularDemo2/blob/main/DemoAngular2/src/app/pages/product-crud/features/form-create-product/form-create-product.ts
 
-// alternative more recent :
-myForm = form(this.state, (schema) => {  // state if a linkedSignal<MyModel>
+
+// FormField / FormRoot (3)
+// alternative more recent (based on a model, include a block submission):
+myForm = form(this.mySignalModel, (schema) => {  // state if a linkedSignal<MyModel>
     required(schema.name);  // list every contrainte form.
     minLenght(schema.name, 8, {
         message: "min 8 characters !"  // add message error custom.
@@ -316,6 +369,11 @@ myForm = form(this.state, (schema) => {  // state if a linkedSignal<MyModel>
 <form [formRoot]="myForm">
 <input [formField]="myForm.name"/>  // map to input.
 
+// example : https://github.com/Ailten/Angular_exo/blob/main/src/app/features/exo/exo-8/exo-8.html
+
+// example all 3 type form : https://github.com/Ailten/AngularDemo3/blob/main/src/components/pages/exo-8/exo-8.html 
+
+
 @for(error of myFormGrp.name().errors(); track $index) {  // example of errors (in a for), use for.
     <p>{{ error.message }}</p>
 }
@@ -331,6 +389,17 @@ this.myForm.update((o) => ({  // remove a validator (in run time).
 
 
 <button [disabled]="myForm().invalid()">  // example of disable.
+
+
+searchControl = new FormControl('');  // example of observable who check when form values change (neet to try it).
+ngOnInit() {
+  this.searchControl.valueChanges.pipe(  // valueChanges emit at every editing values.
+    debounceTime(300),  // whait 0.3s (witout new edit, like currently typing a text).
+    distinctUntilChanged()  // prevent from editing the same value.
+  ).subscribe(value => {  // subsribe to the observable.
+    console.log('data enter :', value);
+  });
+}
 
 
 // ------> Interface / Model.
@@ -371,19 +440,14 @@ npm install json-server --save-dev  // install json server (for db.json).
 // create db.json file at racine.
 // place in package.json -> "scripts": -> create "start:db-json-server": "json-server --watch db.json",
 npm run start:db-json-server  // launch the serve.
-// ... (TODO).
+// than, use a servcie with HttpClient .get/.post to interact with.
 
 
 ng g service [service-name]  // generate a service (it not create a folder).
 // can use to communicate with DB, Backend, or API.
 
-return this.$http.post<MyModel>('http://localhost:3000/myModel', { ...myModel });  // insert example.
-return this.$http.get<MyModel>(`http://localhost:3000/myModel/${idModel}`);  // get by id example.
-return this.$http.delete<MyModel>(`http://localhost:3000/myModel/${idModel}`);  // delete example.
-return this.$http.put<MyModel>(`http://localhost:3000/myModel/${myModel?.id}`, { ...myModel });  // update example.
-// http.put edit every value of objet in DB.
-// http.patch edit only value send in object send.
 
+// httpResource return a signal, it re-do the call when signal in parameter change (like signal resource()), only use on call GET.
 return httpResource<MyModel[]>(() => 'http://localhost:3000/myModel', {defaultValue: []});  // get all example.
 // get all, with httpResource (return a signal, who allow to edit).
 @Injectable({  // allow to inject.
@@ -391,8 +455,36 @@ return httpResource<MyModel[]>(() => 'http://localhost:3000/myModel', {defaultVa
 }
 @Service()  // same. (old syntax).
 
+// httpRessource can be .reload()
+// httpRessource is automatically reload when a parameter in url is update (signal).
+
 private readonly _myService = inject(MyService);  // inject a service into a component TS. 
 // if service has attribut, it the same injected in every component of the same user (ex: to stock UserAuthenticated).
+
+
+// RxJS / observable.
+return this.$http.post<MyModel>('http://localhost:3000/myModel', { ...myModel });  // insert example.
+return this.$http.get<MyModel>(`http://localhost:3000/myModel/${idModel}`);  // get by id example.
+return this.$http.delete<MyModel>(`http://localhost:3000/myModel/${idModel}`);  // delete example.
+return this.$http.put<MyModel>(`http://localhost:3000/myModel/${myModel?.id}`, { ...myModel });  // update example.
+// http.put edit every value of objet in DB.
+// http.patch edit only value send in object send.
+
+// example fo get data with a filter, and stock it in a signal (from observable).
+this.$http.get<Model|null>(`http://localhost:3000/myModel?name=${nameSearch}`)
+    .substribe((data) => this.mySignal.set(data ?? undefined));
+
+// observable = return from http.get (a flux of data, async).
+observable.subscribe()  // I want to lissent to the data this observable send me.
+observabe.pipe()  // like a ".map" but for obserbale.
+await firstValueFrom(observable)  // get value (syncronously) from an observalbe.
+
+// demo : https://github.com/Ailten/AngularDemo3/blob/main/src/components/pages/exo-observable/exo-observable.html
+
+
+forkJoin()  // use to make call http.get in cascade.
+// ex : https://github.com/Ailten/AngularDemo3/blob/main/src/components/services/pokemon.ts
+// use it with switchMap to make many call (like get many http.get from a list og object).
 
 
 // ------> Interceptor (add process/filter to all http call).
@@ -427,19 +519,19 @@ map the guard to a route (in app.routes.ts).
     canActivate: [isUserAuthenticatedGuard],  // set up guard heer.
 }
 
+guard (CanActivateFn) can also return an UrlTree, it redirect to this page (need inject Router).
+return router.parseUrl('product/1');
+
 
 // ------> Other.
 
 
-
-
-todo : forkJoin() and switchMap()  // to call many http grouped.  (see TI_Java_2026_Pokedex Seb)
-todo : RxJS (?).
-
+// ref link.
 // https://github.com/Ailten/Angular_exo    (~)
 // https://github.com/Ailten/AngularDemo2
 // https://github.com/ByaSebastien/TI_Java_2026_Pokedex/blob/master/src/app/services/poke.service.ts
 // https://gitlab.com/fovyn/bstorm-demo    (recap flavian).
+// https://github.com/Ailten/AngularDemo3   (contains observable demo, form demo, service, guard, inspector, forkjoin).
 
 
 

@@ -150,6 +150,7 @@ abstract class MyClass {}  // abstract make a class not instanciable (only can b
 public int myInt { get; set; }  // define if a variable param is access or setable.
 { get { return _myInt; }}  // get.
 { set { _myInt = value; }}  // set.
+public int myInt { get; } = 5;  // like an attribute, but can be set only in constructor (or declaration).
 public class B : A {}  // eritage (B is child of A).
 public B() : base() {}  // call the constructor parent.
 base.MyFunc();  // call function of parent.
@@ -174,6 +175,7 @@ catch(Exception e) {}  // catch.
 finally {}  // finally.
 throw new Exception("message");  // throw error.
 public class MyError : Exception {}  // create a custome error.
+catch(Exception e) when (e.Message.Contains("User")) {}  // add a second condition on a catch.
 
 Random rng = new Random(DateTime.Now.Millisecond);  // create an obj random (need a seed).
 rng.next(2);  // return a random number between 0 and 1 (include, integer).

@@ -192,7 +192,7 @@ myStr = file.read()  // read file text.
 myStr = await fs.readFile("myPathFile", 'utf8');  // alternative more short (need "const fs = require('fs').promises;")
 myFile.close()  // close the file (in finally, add if to verify if myFile is None).
 myBool = myFile.closed  // return true if the file obj is closed.
-with open("myPath", "r") as myLine:  // loop on a file line by line (need to be verify).
+with open("myPath", "r") as myFile:  // open a file in a scop (close auto at end scope).
 
 // ---> class.
 from myFolder.myClass import MyClass  // import a class from another file.
@@ -375,7 +375,7 @@ newList = myList[-1:] + myList[:-1]  // same but place the last at first positio
 list(dico.items())[:10]  // take 10 first elements from a dico.
 
 from collections import Counter
-my_dico = dict(Counter(list("ABC")))  // cast a string into a dico of char.
+my_dico = dict(Counter(list("ABC")))  // cast a string into a dico of char (string to dict).
 
 // folder contained __init__.py (for making package).
 from folder.file import classOrFunction  // import.
