@@ -129,6 +129,7 @@ for(let i in array) {}  // for (on an array), take the index not the value (on a
 [...].forEach(e => {});  // foreach.
 break;  // break, exit loop.
 continue;  // continue, exit current iteration.
+yield "a"  // return a value (one by one).
 
 let myAr = [2, 5]  // set an array.
 myAr[0]  // get first element of array.
@@ -163,6 +164,21 @@ Array.isArray(myAr)  // return true if is an array type.
 new Set()  // array who can only have be add element and not twice the same (not usefulle).
 new Map()  // array with key value pair (like dictionary).
 myAr.flat()  // cast a [[1,2],[3,4]] into [1,2,3,4] (flatten a list 2D into a list 1D).
+new Set([1,2,3])  // cast list into set.
+Array.from(mySet)  // cast set into list.
+mySet.add(5)  // add a value into a set.
+mySet.has(5)  // like contains/includes.
+mySet.values()  // return an iterator of values (to return all values by yield).
+mySet.keys()  // return an iterator of keys (with a set, do same as values()). 
+mySet.entries()  // return an iterator of [key, value] (with a set, do as [value, value]).
+setA.union(setB)  // return a new set with both set merged (value of both).
+setA.intersection(setB)  // return a new set with only value present in both set.
+setA.difference(setB)  // return a new set with value of A - values of B.
+setA.symmetricDifference(setB)  // return a new set with value of A and B (but not value in both), like xor.
+setA.isSubsetOf(setB)  // check if A is fully into B.
+setA.isSupersetOf(setB)  // same, but inverted parameters (?), is B full into A.
+setA.isDisjointFrom(setB)  // check if A and B have no value in commun.
+new WeakSet()  // set by reference (use when need set based on reference), warning, it remove automatically when obj set to null from the base variable.
 
 Math.round, .floor, .ceil, .trunc  // round number decimal.
 Math.sign  // return if the value send is under or uper zero (return -1, 0, 1).
@@ -422,6 +438,27 @@ class Child extends Parent {
 document.elementFromPoint(evnt.clientX, evnt.clientY)  // return the first element dom on a position at screen (like a ray-cast).
 document.elementsFromPoint(evnt.clientX, evnt.clientY)  // same but return all elements (need a filter or a find on it).
 domElement.closest('div#my-id');  // get the element closest to another (and precise a selector css on what type of element search).
+
+// MutationObserver.
+// build an observer (to lisen a dom object changes), parameter is a lambda.
+let observer = new MutationObserver((mutationList, observer) => {  
+    for(mutation of mutationList){
+        if (mutation.type === "childList"){
+            console.log('a mutation of child (add/remove) has been ocure');
+        }
+    }
+});
+observer.observe(myDomObj, {   // apply observer on an object (with parameters.
+    attributes: true, 
+    childList: true, 
+    subtree: true 
+});
+observer.disconnect();  // stop observing.
+
+window.addEventListener('popstate', (evnt) => {});  // lissen changess in historic navigation (ex: when user click back-page).
+window.addEventListener('hashchange', (evnt) => {});  // lissen changes in url (parameters).
+
+
 
 
 
