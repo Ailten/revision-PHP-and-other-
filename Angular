@@ -44,6 +44,8 @@ ng g directive [directive-name]  // generate a new directive (it whont generate 
 ng g service [service-name]  // generate a service (it not create a folder).
 ng g interceptor [interceptor-name]  // create an interceptor (for create filter on every http call, like add token), it wont create folder.
 ng g guard [guard-name]  // create a guard (it not create folder).
+ng g s [myRepository]   // create a repository (and a service ? not sure).
+                        // create a file repository (as sufix .service, has to rename manually).
 
 
 // live cycle of component : angular.dev/guide/components/lifecycle
@@ -521,6 +523,21 @@ map the guard to a route (in app.routes.ts).
 
 guard (CanActivateFn) can also return an UrlTree, it redirect to this page (need inject Router).
 return router.parseUrl('product/1');
+
+
+// ------> Repository.
+
+
+// a Repository is a class TS use to centralise http call, and use (injected) in services.
+// Repository map CRUD http call as function, Service re-map those function with specific function.
+// it split all Services in two distinct class (service + repository).
+// Service      vs  Repository.
+// work logic       acces data.
+// one by use case  one by table (for big projects).
+
+ng g s [myRepository]  // create a file repository (as sufix .service, has to rename manually).
+
+
 
 
 // ------> Other.

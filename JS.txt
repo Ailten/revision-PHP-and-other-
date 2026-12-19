@@ -156,6 +156,7 @@ myAr.some((e) => e.id == 5)  // return true if the list contains an element who 
 myAr.reverse()  // return a new array backward.
 myAr.slice(2, 4)  // return a short peace of the array (start at index 2 end at index 4).
 myAr.splice(2, 4, null)  // replace a peace of array by the value send (null) (2 index start, 4 length element replace, null value inserted (only once)).
+myAr.splice(i, 1)  // remove an element (index i), it replace a part of the array (i to i+1) by nothing (remove).
 myAr.indexOf("myValue")  // retourn the first ocurrence of this value on the array (return the index).
 myAr.lastIndexOf("myValue")  // same but return the last.
 myAr.sort()  // order the array element.
@@ -457,6 +458,11 @@ observer.disconnect();  // stop observing.
 
 window.addEventListener('popstate', (evnt) => {});  // lissen changess in historic navigation (ex: when user click back-page).
 window.addEventListener('hashchange', (evnt) => {});  // lissen changes in url (parameters).
+
+
+
+
+
 
 
 
